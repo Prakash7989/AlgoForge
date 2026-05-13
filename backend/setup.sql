@@ -21,9 +21,10 @@ CREATE TABLE IF NOT EXISTS submissions (
   status ENUM('Accepted','Wrong Answer','TLE','Runtime Error') NOT NULL,
   passed_cases INT DEFAULT 0,
   total_cases INT DEFAULT 0,
+  feedback TEXT,
   runtime_ms INT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (problem_id) REFERENCES problems(id)
+  FOREIGN KEY (problem_id) REFERENCES problems(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS hints (
@@ -31,5 +32,5 @@ CREATE TABLE IF NOT EXISTS hints (
   problem_id INT NOT NULL,
   hint_text TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (problem_id) REFERENCES problems(id)
+  FOREIGN KEY (problem_id) REFERENCES problems(id) ON DELETE CASCADE
 );

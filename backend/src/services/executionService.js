@@ -1,7 +1,7 @@
 const aiService = require('./aiService');
 const languageConfig = require('../utils/languageConfig');
 
-async function executeCode(code, language, io, problemDescription = "") {
+async function executeCode(code, language, io, problemDescription = "", input = "") {
   const config = languageConfig[language];
   if (!config) {
     io.emit('terminal:output', `Error: Unsupported language "${language}"\n`);
@@ -13,7 +13,7 @@ async function executeCode(code, language, io, problemDescription = "") {
     io.emit('execution:status', { status: 'running' });
     io.emit('terminal:output', `Simulating execution with Gemini AI...\n`);
 
-    const result = await aiService.simulateExecution(code, config.name, problemDescription);
+    const result = await aiService.simulateExecution(code, config.name, problemDescription, input);
     
     if (result.stdout) {
       io.emit('terminal:output', result.stdout);
@@ -42,4 +42,9 @@ async function executeCode(code, language, io, problemDescription = "") {
   }
 }
 
-module.exports = { executeCode };
+async function getSubmissionFeedback(code, language, problemDescription, status, passedCases, totalCases) {
+  return await aiService.generateSubmissionFeedback(code, language, problemDescription, status, passedCases, totalCases);
+}
+
+module.exports = { executeCode, getSubmissionFeedback };
+

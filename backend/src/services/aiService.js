@@ -139,7 +139,7 @@ async function streamHint(problemDescription, res) {
  * @param {string} problemDescription
  * @returns {Promise<object>} - { stdout, stderr, exitCode }
  */
-async function simulateExecution(code, language, problemDescription) {
+async function simulateExecution(code, language, problemDescription, input = "") {
     const ai = getGenAI();
     let lastError;
 
@@ -160,6 +160,7 @@ async function simulateExecution(code, language, problemDescription) {
                 INPUTS:
                 - Language: ${language}
                 - Problem Context: ${problemDescription}
+                - Input for this run: ${input}
                 - Code to Execute:
                 \`\`\`${language}
                 ${code}
@@ -201,4 +202,48 @@ async function simulateExecution(code, language, problemDescription) {
     };
 }
 
-module.exports = { generateProblem, streamHint, simulateExecution };
+/**
+ * Generates feedback for a code submission.
+ * @param {string} code 
+ * @param {string} language 
+ * @param {string} problemDescription 
+ * @param {string} status - 'Accepted' or 'Wrong Answer'
+ * @param {number} passedCases 
+ * @param {number} totalCases 
+ * @returns {Promise<string>}
+ */
+async function generateSubmissionFeedback(code, language, problemDescription, status, passedCases, totalCases) {
+    const ai = getGenAI();
+    const prompt = `
+        You are an expert DSA mentor.
+        The user has submitted code for a problem.
+        
+        SUBMISSION DETAILS:
+        - Language: ${language}
+        - Status: ${status}
+        - Test Cases Passed: ${passedCases}/${totalCases}
+        - Problem Description: ${problemDescription}
+        - Submitted Code:
+        \`\`\`${language}
+        ${code}
+        \`\`\`
+        
+        TASK:
+        Provide concise, constructive feedback to the user.
+        If they passed, congratulate them and briefly mention if there's a more optimal way (time/space complexity).
+        If they failed, guide them towards the correct logic without giving the full code. Mention potential edge cases they might have missed.
+        Keep it to 2-3 sentences.
+    `;
+
+    try {
+        const model = ai.getGenerativeModel({ model: FALLBACK_MODEL });
+        const result = await model.generateContent(prompt);
+        return result.response.text().trim();
+    } catch (err) {
+        console.error("Gemini Error [generateSubmissionFeedback]:", err.message);
+        return "Submission processed. Keep practicing!";
+    }
+}
+
+module.exports = { generateProblem, streamHint, simulateExecution, generateSubmissionFeedback };
+
